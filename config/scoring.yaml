@@ -1,0 +1,43 @@
+# Urban Accessibility Score — configuration
+#
+# This is a PROJECT-DEFINED ANALYTICAL FRAMEWORK, not an official government
+# index. Weights and thresholds are intentionally externalized here so dbt/SQL
+# never hard-codes them — change a number here, re-run `dbt build`, done.
+
+component_weights:
+  transit_access: 0.30
+  healthcare_access: 0.25
+  education_access: 0.20
+  employment_commercial_access: 0.15   # proxy via OSM commercial/employment density; omitted from v1 score if data insufficient — see docs/methodology.md
+  emergency_access: 0.10               # proxy via nearest hospital/clinic distance, distinct sub-metric from healthcare_access
+
+# Each component score is normalized to 0-100 before weighting.
+transit_score:
+  factors: [distance_to_nearest_stop, stops_within_radius, route_diversity, scheduled_service_frequency]
+  radius_m: 500
+
+healthcare_score:
+  factors: [distance_to_nearest_facility, facility_density]
+  radius_m: 2000
+
+education_score:
+  factors: [distance_to_nearest_facility, facility_density]
+  radius_m: 1000
+
+accessibility_classes:
+  - {label: "Highly Accessible", min: 80, max: 100}
+  - {label: "Accessible",        min: 60, max: 79}
+  - {label: "Moderate",          min: 40, max: 59}
+  - {label: "Underserved",       min: 20, max: 39}
+  - {label: "Mobility Desert",   min: 0,  max: 19}
+
+mobility_desert_definition:
+  # A mobility desert = low accessibility AND high population (not score alone).
+  accessibility_score_below: 20
+  population_percentile_above: 75   # grid cell population in the top quartile of populated cells
+
+transit_coverage_thresholds_m: [500, 1000]
+
+grid:
+  cell_size_m: 500
+  crs: "EPSG:32644"   # UTM zone 44N — projected CRS covering Hyderabad, meters-based, chosen over H3 for simplicity with Snowflake ST_ functions + Power BI polygon rendering (see docs/methodology.md)

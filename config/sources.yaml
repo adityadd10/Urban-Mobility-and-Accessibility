@@ -1,0 +1,114 @@
+# Source registry — Urban Mobility & Accessibility Intelligence Platform
+#
+# Every external dataset used by the pipeline is declared here. Ingestion
+# modules read this file; they must not hard-code URLs anywhere else.
+#
+# `resource_url` values were resolved by hand-verifying the OpenCity CKAN API
+# on 2026-08-13 (see docs/data_inventory.md) and are kept here as a *fallback*.
+# `discovery` tells the ingestion module how to re-resolve the current resource
+# at run time (rule: "do not hard-code a stale download URL if the source
+# registry provides a current resource endpoint").
+
+sources:
+
+  hmrl_gtfs:
+    dataset_name: "Hyderabad Metro Rail GTFS"
+    provider: "Government of Telangana / HMRL"
+    registry_url: "https://data.opencity.in/dataset/4e72c202-4cdb-4437-a629-ffcbe9519f73"
+    discovery:
+      method: ckan_package_show
+      endpoint: "https://data.opencity.in/api/3/action/package_show"
+      dataset_id: "4e72c202-4cdb-4437-a629-ffcbe9519f73"
+      resource_match: {format: ZIP}
+    resource_url: "https://data.opencity.in/dataset/4e72c202-4cdb-4437-a629-ffcbe9519f73/resource/5fa250e1-3104-4ca7-ad31-4fa3321f6255/download/telangana_opendata_gtfs_hmrl_03_july_2026.zip"
+    format: gtfs_zip
+    update_frequency: irregular (static schedule feed; treat as weekly-checked)
+    license: "Public Domain (OpenCity) + HMRL attribution required: 'Contains data provided by Hyderabad Metro Rail Ltd.'"
+    geographic_coverage: "Hyderabad Metro (Red/Green/Blue lines)"
+    criticality: critical   # pipeline fails if this source returns 0 stops/routes
+    enabled: true
+
+  tgsrtc_gtfs:
+    dataset_name: "TGSRTC Buses GTFS"
+    provider: "Telangana State Road Transport Corporation"
+    registry_url: "https://data.opencity.in/dataset/hyderabad-bus-stops"
+    discovery:
+      method: ckan_package_show
+      endpoint: "https://data.opencity.in/api/3/action/package_show"
+      dataset_id: "88e2d145-7ec6-4666-88dd-6cf18b18312e"
+      resource_match: {format: ZIP}
+    resource_url: "https://data.opencity.in/dataset/88e2d145-7ec6-4666-88dd-6cf18b18312e/resource/1b0d18bb-b2fb-4a79-8ed0-1e071da5790c/download/telangana_opendata_gtfs_tgsrtc_08_february_2026.zip"
+    format: gtfs_zip
+    update_frequency: irregular (static schedule feed; treat as weekly-checked)
+    license: "Public Domain (OpenCity)"
+    geographic_coverage: "Telangana state-wide — MUST be spatially filtered to Hyderabad bbox in staging"
+    criticality: critical
+    enabled: true
+    notes: "No shapes.txt (no route polylines for buses). stop_times.txt is ~1.13M rows — stream/chunk load."
+
+  hyderabad_bus_stops_csv:
+    dataset_name: "Hyderabad Bus Stops (CSV)"
+    provider: "TSRTC via OpenCity"
+    registry_url: "https://data.opencity.in/dataset/hyderabad-bus-stops"
+    resource_url: "https://data.opencity.in/dataset/88e2d145-7ec6-4666-88dd-6cf18b18312e/resource/1f531384-0f96-4d5f-b2ec-f5a2c772d758/download/hyd_stops.csv"
+    format: csv
+    license: "Public Domain (OpenCity)"
+    geographic_coverage: "Greater Hyderabad"
+    criticality: non_critical
+    enabled: false   # duplicate of tgsrtc_gtfs stops.txt — kept registered as a documented fallback only
+    notes: "Identical stop table to tgsrtc_gtfs/stops.txt. Do not ingest both."
+
+  osm_overpass:
+    dataset_name: "OpenStreetMap (Overpass API extract)"
+    provider: "OpenStreetMap contributors"
+    endpoints:
+      primary: "https://overpass-api.de/api/interpreter"
+      fallback: "https://overpass.kumi.systems/api/interpreter"
+    format: geojson
+    update_frequency: "one-time extraction per pipeline run, cached"
+    license: "ODbL 1.0 (attribution + share-alike on derived data)"
+    geographic_coverage: "Hyderabad bounding box (derived from GHMC boundary)"
+    criticality: should_have   # healthcare/education accessibility degrades gracefully if unavailable
+    enabled: true
+    notes: "Primary endpoint observed flaky under normal load during source discovery (2026-08-13) — fallback + retry/backoff is mandatory, not optional."
+    categories: [amenity=hospital, amenity=clinic, amenity=school, amenity=college, amenity=university, "highway=primary,secondary,tertiary,trunk", railway=station, public_transport=platform]
+
+  udise_schools:
+    dataset_name: "Hyderabad UDISE+ 2024-25"
+    provider: "Government of India (UDISE+) via OpenCity"
+    registry_url: "https://data.opencity.in/dataset?groups=education"
+    discovery:
+      method: ckan_package_search
+      endpoint: "https://data.opencity.in/api/3/action/package_search"
+      query: "udise hyderabad"
+      dataset_id: "9d959320-f159-4805-b7b5-3d4b337be5a2"
+    format: csv
+    license: "Public Domain (OpenCity)"
+    geographic_coverage: "Hyderabad district"
+    criticality: nice_to_have
+    enabled: true
+    notes: "NO lat/lon columns (schema-verified). Attribute-only source, joined at ward level. Spatial school layer comes from osm_overpass instead."
+
+  ghmc_boundaries:
+    dataset_name: "Hyderabad Wards / Zones / GHMC Boundary (2022)"
+    provider: "GHMC via OpenCity"
+    registry_url: "https://data.opencity.in/dataset/hyderabad-wards-info"
+    resource_url: "https://data.opencity.in/dataset/15cb7d8d-eed1-4aad-8cd7-f281cbf4f94f/resource/bc818c3d-9c7c-4047-a451-ba463d9710b2/download/fc191d52-4b8a-4e2f-8fb8-0359746037d7.kml"
+    format: kml
+    license: "Public Domain"
+    geographic_coverage: "Greater Hyderabad Municipal Corporation, 2022 ward delimitation"
+    criticality: critical   # needed to derive the Hyderabad bbox/clip mask for every other source
+    enabled: true
+    notes: "2022 vintage (145 wards). A 2025 re-delimitation (~300 wards) is publicly reported but no machine-readable updated boundary was found at discovery time."
+
+  population_worldpop:
+    dataset_name: "WorldPop India population, 2020, 100m"
+    provider: "WorldPop (University of Southampton)"
+    registry_url: "https://hub.worldpop.org/geodata/summary?id=6527"
+    resource_url: "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/IND/ind_ppp_2020.tif"
+    format: geotiff
+    license: "CC BY 4.0"
+    geographic_coverage: "India (clipped to Hyderabad bbox during ingestion via windowed /vsicurl/ read)"
+    criticality: critical
+    enabled: true
+    notes: "1.72GB full-country file — never download in full; window-read + clip. Most recent full-India raster available is 2020 (no 2024/2025 vintage found)."
