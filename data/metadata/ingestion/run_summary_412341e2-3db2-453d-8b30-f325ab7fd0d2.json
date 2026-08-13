@@ -1,0 +1,13 @@
+{
+  "pipeline_run_id": "412341e2-3db2-453d-8b30-f325ab7fd0d2",
+  "started": "2026-08-13T12:14:03.067718+00:00",
+  "finished": "2026-08-13T12:14:03.070523+00:00",
+  "duration_seconds": 0.002805,
+  "steps": {
+    "osm": {
+      "name": "osm",
+      "status": "skipped_dependency_failed"
+    }
+  },
+  "overall_status": "SUCCESS"
+}

@@ -1,0 +1,129 @@
+{
+  "pipeline_run_id": "a9b763a4-380b-4e33-8328-0dbf67ba4de8",
+  "started": "2026-08-13T12:13:42.300803+00:00",
+  "finished": "2026-08-13T12:13:51.187844+00:00",
+  "duration_seconds": 8.887041,
+  "steps": {
+    "gtfs_hmrl": {
+      "name": "gtfs_hmrl",
+      "status": "success",
+      "result": {
+        "source_name": "hmrl_gtfs",
+        "zip_path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/gtfs/hmrl/telangana_opendata_gtfs_hmrl_03_july_2026.zip",
+        "extract_dir": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/gtfs/hmrl/extracted",
+        "files_present": [
+          "agency.txt",
+          "calendar.txt",
+          "fare_attributes.txt",
+          "fare_rules.txt",
+          "feed_info.txt",
+          "routes.txt",
+          "shapes.txt",
+          "stop_times.txt",
+          "stops.txt",
+          "trips.txt"
+        ],
+        "row_counts": {
+          "agency.txt": 1,
+          "calendar.txt": 3,
+          "fare_attributes.txt": 10,
+          "fare_rules.txt": 3249,
+          "feed_info.txt": 1,
+          "routes.txt": 3,
+          "shapes.txt": 2450,
+          "stop_times.txt": 61236,
+          "stops.txt": 705,
+          "trips.txt": 2820
+        },
+        "was_downloaded": true
+      }
+    },
+    "udise": {
+      "name": "udise",
+      "status": "success",
+      "result": {
+        "resources": [
+          {
+            "name": "Hyderabad Profile Part 1",
+            "format": "CSV",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/hyderabad_profile_part_1.csv",
+            "rows": 3181,
+            "downloaded": true
+          },
+          {
+            "name": "Hyderabad Profile Part 2",
+            "format": "CSV",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/hyderabad_profile_part_2.csv",
+            "rows": 3181,
+            "downloaded": true
+          },
+          {
+            "name": "Hyderabad Facilities",
+            "format": "CSV",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/hyderabad_facilities.csv",
+            "rows": 3181,
+            "downloaded": true
+          },
+          {
+            "name": "Hyderabad Enrolment Data Part 1",
+            "format": "CSV",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/hyderabad_enrolment_data_part_1.csv",
+            "rows": 22250,
+            "downloaded": true
+          },
+          {
+            "name": "Hyderabad Enrolment Data Part 2",
+            "format": "CSV",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/hyderabad_enrolment_data_part_2.csv",
+            "rows": 35016,
+            "downloaded": true
+          },
+          {
+            "name": "Hyderabad Teachers Data",
+            "format": "CSV",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/hyderabad_teachers_data.csv",
+            "rows": 3181,
+            "downloaded": true
+          },
+          {
+            "name": "UDISE+ Schema",
+            "format": "PDF",
+            "path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/udise/udise_schema.pdf",
+            "rows": null,
+            "downloaded": true
+          }
+        ],
+        "record_count": 35016
+      }
+    },
+    "gtfs_tgsrtc": {
+      "name": "gtfs_tgsrtc",
+      "status": "success",
+      "result": {
+        "source_name": "tgsrtc_gtfs",
+        "zip_path": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/gtfs/tgsrtc/telangana_opendata_gtfs_tgsrtc_08_february_2026.zip",
+        "extract_dir": "/Users/adityadd/Desktop/Aditya/IIT BOMBAY/Coding/Project/URBAN-MOBILITY-ACCESSIBILITY /data/raw/gtfs/tgsrtc/extracted",
+        "files_present": [
+          "agency.txt",
+          "calendar.txt",
+          "feed_info.txt",
+          "routes.txt",
+          "stop_times.txt",
+          "stops.txt",
+          "trips.txt"
+        ],
+        "row_counts": {
+          "agency.txt": 1,
+          "calendar.txt": 1,
+          "feed_info.txt": 1,
+          "routes.txt": 1031,
+          "stop_times.txt": 1132807,
+          "stops.txt": 5028,
+          "trips.txt": 44892
+        },
+        "was_downloaded": true
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}

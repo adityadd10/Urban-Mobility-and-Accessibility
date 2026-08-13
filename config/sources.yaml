@@ -93,6 +93,11 @@ sources:
     dataset_name: "Hyderabad Wards / Zones / GHMC Boundary (2022)"
     provider: "GHMC via OpenCity"
     registry_url: "https://data.opencity.in/dataset/hyderabad-wards-info"
+    discovery:
+      method: ckan_package_show
+      endpoint: "https://data.opencity.in/api/3/action/package_show"
+      dataset_id: "15cb7d8d-eed1-4aad-8cd7-f281cbf4f94f"
+      resource_match: {format: KML}   # multiple KML resources (boundary/wards/zones) — all downloaded
     resource_url: "https://data.opencity.in/dataset/15cb7d8d-eed1-4aad-8cd7-f281cbf4f94f/resource/bc818c3d-9c7c-4047-a451-ba463d9710b2/download/fc191d52-4b8a-4e2f-8fb8-0359746037d7.kml"
     format: kml
     license: "Public Domain"
@@ -102,13 +107,20 @@ sources:
     notes: "2022 vintage (145 wards). A 2025 re-delimitation (~300 wards) is publicly reported but no machine-readable updated boundary was found at discovery time."
 
   population_worldpop:
-    dataset_name: "WorldPop India population, 2020, 100m"
+    dataset_name: "WorldPop India population, 2020, 1km"
     provider: "WorldPop (University of Southampton)"
-    registry_url: "https://hub.worldpop.org/geodata/summary?id=6527"
-    resource_url: "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/IND/ind_ppp_2020.tif"
+    registry_url: "https://hub.worldpop.org/geodata/summary?id=41746"
+    resource_url: "https://data.worldpop.org/GIS/Population/Global_2000_2020_1km/2020/IND/ind_ppp_2020_1km_Aggregated.tif"
     format: geotiff
     license: "CC BY 4.0"
-    geographic_coverage: "India (clipped to Hyderabad bbox during ingestion via windowed /vsicurl/ read)"
+    geographic_coverage: "India (downloaded in full — only ~19MB at 1km — then clipped to Hyderabad bbox)"
     criticality: critical
     enabled: true
-    notes: "1.72GB full-country file — never download in full; window-read + clip. Most recent full-India raster available is 2020 (no 2024/2025 vintage found)."
+    notes: >
+      Originally planned: window-read the 100m raster (ind_ppp_2020.tif, 1.72GB) remotely via
+      GDAL /vsicurl/. Verified during Phase 2 that data.worldpop.org advertises
+      `Accept-Ranges: bytes` but does NOT honor HTTP Range requests (a ranged GET still
+      returns full 200 OK + entire Content-Length) — GDAL correctly refuses windowed reads
+      against it. Switched to the 1km aggregated product, which is small enough (~19MB) to
+      download in full and clip locally; this is a resolution trade-off (1km vs 100m cells),
+      documented as a limitation. The pipeline still auto-clips — no manual step.

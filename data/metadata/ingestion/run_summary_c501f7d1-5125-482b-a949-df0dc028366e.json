@@ -1,0 +1,44 @@
+{
+  "pipeline_run_id": "c501f7d1-5125-482b-a949-df0dc028366e",
+  "started": "2026-08-13T12:14:24.132163+00:00",
+  "finished": "2026-08-13T12:17:02.965893+00:00",
+  "duration_seconds": 158.83373,
+  "steps": {
+    "osm": {
+      "name": "osm",
+      "status": "success",
+      "result": {
+        "bbox": {
+          "min_lon": 78.2387067,
+          "max_lon": 78.6223912,
+          "min_lat": 17.2916377,
+          "max_lat": 17.5608321
+        },
+        "categories": {
+          "hospitals": {
+            "error": "All Overpass endpoints failed. Last error: None"
+          },
+          "clinics": {
+            "error": "All Overpass endpoints failed. Last error: None"
+          },
+          "schools": {
+            "error": "All Overpass endpoints failed. Last error: None"
+          },
+          "colleges_universities": {
+            "error": "All Overpass endpoints failed. Last error: None"
+          },
+          "railway_stations": {
+            "error": "All Overpass endpoints failed. Last error: None"
+          },
+          "transit_platforms": {
+            "error": "All Overpass endpoints failed. Last error: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by SSLError(SSLError(1, '[SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1082)')))"
+          },
+          "major_roads": {
+            "error": "All Overpass endpoints failed. Last error: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by SSLError(SSLError(1, '[SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1082)')))"
+          }
+        }
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}

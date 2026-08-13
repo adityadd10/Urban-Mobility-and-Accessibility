@@ -1,0 +1,14 @@
+{
+  "pipeline_run_id": "14041262-7efc-405b-b2d8-07feac8d2c61",
+  "started": "2026-08-13T12:27:37.983154+00:00",
+  "finished": "2026-08-13T12:27:38.946451+00:00",
+  "duration_seconds": 0.963297,
+  "steps": {
+    "population": {
+      "name": "population",
+      "status": "failed_critical",
+      "error": "Range downloading not supported by this server!"
+    }
+  },
+  "overall_status": "FAILED"
+}
