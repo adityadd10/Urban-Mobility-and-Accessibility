@@ -5,27 +5,39 @@ delivery alongside other commitments**, with the explicit goal that every piece
 built is something you actually understand, not generated magic. Pacing assumes
 a handful of focused sessions per week, not full-time work.
 
+**Update (2026-08-13):** confirmed stack — no AWS/S3 anywhere, Snowflake is
+the one and only warehouse, SQL/dbt do the transformation work, Power BI is
+the dashboard. That removes a step from the original version of this plan
+(there's no more "DuckDB first, then swap to Snowflake later" detour) —
+Snowflake shows up from Week 3 onward, since you already have access and
+it's the tool that's actually resume-relevant here.
+
 ## Principles used to cut scope
 
-1. **Local-first, cloud-second.** Every phase runs on your laptop (DuckDB, not
-   Snowflake) until the pipeline logic is proven and understood. Snowflake is
-   introduced in Week 7 as a *target swap*, not a rebuild.
+1. **Raw storage local, warehouse is Snowflake — no AWS/S3 anywhere.** The
+   `data/raw/` filesystem layer you already have stays exactly as it is
+   (that's what "local-first" meant, and it isn't changing). What's cut is
+   the idea of a *separate local warehouse* (DuckDB) before Snowflake —
+   since you already have Snowflake access, every SQL step from Week 3
+   onward runs there directly. One fewer tool to learn, and the SQL you
+   write is immediately the SQL that ends up in the portfolio.
 2. **Hand-write SQL before automating it.** dbt is introduced only after you've
-   written the staging/fact/mart SQL yourself by hand and understand why each
-   query looks the way it does. dbt then becomes "a tool that organizes SQL I
-   already understand," not a black box.
+   written the staging/fact/mart SQL yourself by hand, in a Snowflake
+   worksheet, and understand why each query looks the way it does. dbt then
+   becomes "a tool that organizes SQL I already understand," not a black box.
 3. **Orchestration last, not first.** Airflow is introduced only after the
    pipeline already runs correctly step-by-step from the command line — you're
    learning to *schedule and monitor* known-good logic, not debugging Airflow
    and the pipeline at the same time.
 4. **Your GIS background does the heavy lifting in Weeks 4–5.** Grids, distance
    joins, and coverage analysis are things you already understand conceptually
-   from remote sensing / spatial analysis — that's where this plan leans on
-   your existing strengths rather than teaching from zero.
-5. **No cloud storage (S3).** You don't currently have AWS access, and adding
-   it wouldn't teach you anything the local-filesystem raw layer doesn't
-   already teach. If you get AWS access later, `src/utilities/storage.py`
-   already has the S3 path built and ready to switch on.
+   from remote sensing / spatial analysis — Snowflake's `GEOGRAPHY` type and
+   `ST_DISTANCE`/`ST_DWITHIN` functions are the same ideas you already know,
+   just expressed in SQL instead of a desktop GIS tool.
+5. **No cloud storage (S3).** You don't have AWS access, and adding it
+   wouldn't teach you anything the local-filesystem raw layer doesn't already
+   teach. `src/utilities/storage.py` already has the S3 path built and ready
+   to switch on if that ever changes — nothing to redo later.
 
 ## Explicitly cut / deferred (not because they're unimportant, but because they add complexity without adding learning for you right now)
 
@@ -46,30 +58,33 @@ a handful of focused sessions per week, not full-time work.
 REAL SOURCES (OpenCity CKAN, Overpass, WorldPop)
         │
         ▼  [Weeks 1-2 — DONE / hardening]
-Python ingestion (ingestion/*)  →  data/raw/  →  validation gate (src/validation/*)
+Python ingestion (ingestion/*)  →  data/raw/ (local filesystem, no S3)
+        →  validation gate (src/validation/*)
         │
         ▼  [Week 3]
-DuckDB RAW schema  ←── hand-written SQL (sql/staging/*.sql, run manually)
+Snowflake URBAN_MOBILITY_DB.RAW  ←── Python loader (raw files → RAW tables)
+        ←── hand-written SQL (sql/staging/*.sql, run in a Snowflake worksheet)
+        →  URBAN_MOBILITY_DB.STAGING
         │
         ▼  [Week 4-5]
-Spatial grid (500m, src/spatial/)  →  distance/coverage joins  →  accessibility
-scores (src/accessibility/, config/scoring.yaml)  →  mobility desert flags
+Spatial grid (500m, built with Snowflake GEOGRAPHY/ST_ functions)  →
+distance/coverage joins  →  accessibility scores (config/scoring.yaml)  →
+mobility desert flags  →  URBAN_MOBILITY_DB.ANALYTICS
         │
         ▼  [Week 6]
 Same logic, refactored into dbt models (dbt/models/{staging,dimensions,facts,marts})
-target = DuckDB
+target = Snowflake (one target throughout, no swap needed)
         │
         ▼  [Week 7]
-dbt profile target swapped to Snowflake (URBAN_MOBILITY_DB.{RAW,STAGING,ANALYTICS})
-Airflow DAG wraps ingestion → validation → dbt run → dbt test (local Airflow, scheduled weekly)
+Airflow DAG wraps ingest → validate → load-to-Snowflake → dbt run → dbt test
+(local Airflow via docker-compose, scheduled weekly)
         │
         ▼  [Week 8]
 sql/business_questions/ (the ~15 business questions you'll actually build, see below)
         │
         ▼
 Power BI: 3 pages (City Overview, Mobility Deserts, Planning Scenario) reading
-from the Snowflake ANALYTICS schema (or DuckDB export, if Power BI/Snowflake
-licensing is a blocker)
+directly from Snowflake's ANALYTICS schema via the native Power BI Snowflake connector
 ```
 
 ---
@@ -111,31 +126,37 @@ that the code exists.
   report per source; a deliberately corrupted test fixture proves the gate
   actually stops the pipeline.
 
-### Week 3 — Local warehouse + hand-written SQL
+### Week 3 — Snowflake setup + hand-written SQL
 - Learn: RAW vs STAGING vs ANALYTICS as a concept (why you don't transform
-  data in place), and basic dimensional modeling (facts vs dimensions).
-- Load the validated GTFS/UDISE/OSM/population data into a local DuckDB file
-  (`data/processed/urban_mobility.duckdb`), one RAW table per source file —
-  a Python loader, not dbt yet.
-- Hand-write `sql/staging/stg_gtfs_stops.sql`,
-  `stg_gtfs_trips.sql`, `stg_osm_hospitals.sql`, etc. — plain `CREATE VIEW`
-  statements you run manually against DuckDB.
-- **Deliverable:** you can open DuckDB (`duckdb data/processed/urban_mobility.duckdb`)
-  and manually query staged, cleaned tables. You understand every column in
-  every table because you wrote the query that produced it.
+  data in place), basic dimensional modeling (facts vs dimensions), and
+  Snowflake fundamentals (databases, schemas, warehouses = compute, roles).
+- Run `snowflake/01_database.sql` … `05_roles.sql` (already written) against
+  your account: creates `URBAN_MOBILITY_DB` with `RAW`/`STAGING`/`ANALYTICS`/
+  `MONITORING` schemas, an auto-suspending XS warehouse, and the raw tables.
+- Run the Python loader (`src/warehouse/load_raw.py`, already written) to
+  push the validated local `data/raw/` files into `RAW.*` tables — GTFS,
+  OSM, UDISE, population-as-points, boundaries-as-raw-KML-text.
+- Hand-write `sql/staging/stg_gtfs_stops.sql`, `stg_gtfs_trips.sql`,
+  `stg_osm_hospitals.sql`, etc. — plain `CREATE VIEW` statements you run
+  manually in a Snowflake worksheet.
+- **Deliverable:** you can log into Snowsight and manually query staged,
+  cleaned tables. You understand every column in every table because you
+  wrote the query that produced it.
 
 ### Week 4 — Spatial grid + coverage (leans on your GIS background)
-- Learn: how DuckDB's `spatial` extension expresses what you already know
-  from GIS (`ST_Distance`, `ST_Buffer`, point-in-polygon) in SQL instead of
-  a desktop GIS tool.
-- Build the 500m grid over the Hyderabad bbox (`src/spatial/build_grid.py`),
-  assign population per cell (from the clipped WorldPop raster, resampled
-  from 1km to the 500m grid — a real, explainable proportional-allocation
-  step, not a black box).
-- Compute distance-to-nearest-stop and stop-count-within-500m per grid cell.
-- **Deliverable:** a grid table you can plot (matplotlib or QGIS, both tools
-  you already know) that visibly shows metro-line corridors as high-coverage
-  strips — a satisfying "the data engineering result matches spatial
+- Learn: Snowflake's `GEOGRAPHY` type and `ST_DISTANCE` / `ST_DWITHIN` /
+  `ST_MAKEPOINT` — the same point-in-polygon and distance ideas you already
+  know from GIS, just expressed as SQL functions instead of a desktop tool.
+- Build the 500m grid over the Hyderabad bbox as a Snowflake table
+  (`sql/staging/build_grid.sql` — generate grid cells, store as `GEOGRAPHY`
+  polygons), assign population per cell (from the clipped WorldPop raster,
+  converted to points and resampled from 1km to the 500m grid — a real,
+  explainable proportional-allocation step, not a black box).
+- Compute distance-to-nearest-stop and stop-count-within-500m per grid cell
+  with `ST_DISTANCE` joins.
+- **Deliverable:** export the grid table and plot it (matplotlib or QGIS,
+  both tools you already know) — it should visibly show metro-line corridors
+  as high-coverage strips, a satisfying "the SQL result matches spatial
   intuition" checkpoint.
 
 ### Week 5 — Accessibility scoring
@@ -156,22 +177,22 @@ that the code exists.
   `schema.yml` tests (`not_null`, `unique`, `relationships`).
 - Port the Week 3–5 hand-written SQL into
   `dbt/models/{staging,dimensions,facts,marts}/*.sql` — same logic, now
-  organized and testable. Target = local DuckDB (`dbt-duckdb` adapter).
+  organized and testable. Target = Snowflake (`dbt-snowflake` adapter) — the
+  same warehouse you've been querying by hand since Week 3, so nothing about
+  the data or the connection changes, only how the SQL is organized.
 - Add dbt tests: no duplicate `grid_id`, score between 0–100, valid
   coordinates.
 - **Deliverable:** `dbt build` runs clean, `dbt test` passes, and you can
   explain what each dbt model does because you wrote it as raw SQL first.
 
-### Week 7 — Snowflake + Airflow
-- Learn: pointing the *same* dbt project at a different warehouse
-  (`profiles.yml` target) — the core "why a data warehouse abstraction
-  matters" lesson, made concrete instead of theoretical.
-- Run `snowflake/01_database.sql` … `05_roles.sql` against your Snowflake
-  account, re-point dbt at it, `dbt build` again — same models, real cloud
-  warehouse this time.
+### Week 7 — Airflow orchestration
+- Learn: Airflow tasks, dependencies (`>>`), and scheduling — you're
+  automating a pipeline you already know works end-to-end by hand, not
+  debugging Airflow and the pipeline logic simultaneously.
 - Build a lightweight Airflow DAG (local `docker-compose`, no cloud Airflow)
-  that runs: ingest → validate → dbt build → dbt test, on a weekly schedule
-  (matches GTFS's real update cadence — no pretending this is real-time).
+  that runs: ingest → validate → load-to-Snowflake → `dbt build` → `dbt test`,
+  on a weekly schedule (matches GTFS's real update cadence — no pretending
+  this is real-time).
 - **Deliverable:** `docker compose up`, trigger the DAG from the Airflow UI,
   watch it go green end-to-end against Snowflake.
 
@@ -182,8 +203,9 @@ that the code exists.
 - Build 3 Power BI pages (not 5): **City Overview** (KPIs + accessibility
   map), **Mobility Deserts** (the signature ranked table + map), **Planning
   Scenario** (candidate-stop population-served calculator).
-- **Deliverable:** a working Power BI file connected to Snowflake's
-  ANALYTICS schema, plus `docs/methodology.md` and a filled-in README.
+- **Deliverable:** a working Power BI file connected directly to Snowflake's
+  ANALYTICS schema (native Power BI Snowflake connector), plus
+  `docs/methodology.md` and a filled-in README.
 
 ### Optional Week 9+ (only if you want to keep going)
 CI/CD (GitHub Actions), the remaining 5 business questions, Essential
