@@ -36,3 +36,6 @@ models:
     facts:
       +materialized: table
       +schema: ANALYTICS
+    marts:
+      +materialized: table
+      +schema: ANALYTICS

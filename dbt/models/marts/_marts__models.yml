@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: mart_mobility_dashboard
+    description: "Wide grid-cell table for Power BI's City Overview / Transit Performance pages."
+    columns:
+      - name: grid_id
+        tests: [not_null, unique]
+
+  - name: mart_mobility_deserts
+    description: "Underserved + Mobility Desert zones, ranked by population — the signature dashboard page."
+    columns:
+      - name: grid_id
+        tests: [not_null, unique]
+      - name: accessibility_class
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Mobility Desert', 'Underserved']
+
+  - name: mart_planning_scenarios
+    description: "10 candidate new-stop locations (highest-population real mobility deserts) with population reach and projected score improvement."
+    columns:
+      - name: candidate_id
+        tests: [not_null, unique]
+      - name: score_improvement
+        tests: [non_negative]
