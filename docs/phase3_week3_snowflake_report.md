@@ -44,8 +44,30 @@ independently confirmed rotated since it was first exposed in chat — worth
 doing whenever convenient, since this is a real credential even if the
 account is low-stakes.
 
-## Next: Week 3's actual point — hand-written staging SQL
+## Staging SQL — the actual Week 3 work
 
-The infrastructure and raw load are just plumbing. The real Week 3 work is
-next: writing `sql/staging/stg_gtfs_stops.sql` etc. by hand in a Snowflake
-worksheet, so every staged column is something you wrote and can explain.
+Eight hand-written views (`sql/staging/01_stg_gtfs_stops.sql` … `08_stg_udise_schools.sql`),
+run and verified against Snowflake, not just written:
+
+| View | What it does | Verified result |
+|---|---|---|
+| `STG_GTFS_STOPS` | Unions hmrl+tgsrtc, filters to the real Hyderabad bbox, drops HMRL parent-station rows | **2,775 bus stops** (down from 5,028 raw — confirms TGSRTC's state-wide stops needed exactly the filtering flagged in Phase 2) + 648 metro platforms |
+| `STG_GTFS_ROUTES` | Adds a readable `mode` label from the GTFS `route_type` code | 1,031 bus routes, 3 metro routes |
+| `STG_GTFS_TRIPS` | Dedup + typed | spot-checked, looks correct |
+| `STG_GTFS_CALENDAR` | Weekday/weekend flags | 4 service patterns (hmrl: WK/SA/SU, tgsrtc: all-week) |
+| `STG_GTFS_STOP_TIMES` | Normalizes GTFS's past-midnight hour notation, tags peak/off-peak | 714,282 off-peak / 208,868 morning-peak / 270,893 evening-peak (sums to the full 1.194M) |
+| `STG_OSM_FEATURES` | Parses the JSON tags column, pulls out `name` | 936 hospitals, 904 named |
+| `STG_POPULATION_CELLS` | Adds a geography point per cell | 1,876 cells, ≈9.06M total — matches Phase 2's ingestion-time number exactly |
+| `STG_UDISE_SCHOOLS` | Joins profile+facilities+teachers on `pseudocode`; explicitly attribute-only, no coordinates | spot-checked against 3 real ward names |
+
+Peak-hour boundaries (7-10, 17-20) are hardcoded in the SQL for now with a
+pointer comment to `config/scoring.yaml`'s `peak_hours` block — becomes a
+real dbt var in Week 6 instead of living in two places.
+
+All verification queries were `GROUP BY`/`LIMIT`-scoped, not full scans —
+per the free-trial-credits note above.
+
+## Next
+
+Week 4: the 500m spatial grid + distance/coverage joins, using
+`STG_GTFS_STOPS` and `STG_POPULATION_CELLS` as inputs.

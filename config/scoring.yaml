@@ -38,6 +38,12 @@ mobility_desert_definition:
 
 transit_coverage_thresholds_m: [500, 1000]
 
+# Referenced (as plain hardcoded values, for now) by sql/staging/05_stg_gtfs_stop_times.sql.
+# Becomes a real dbt var in Week 6 instead of being duplicated in both places.
+peak_hours:
+  morning_peak: [7, 10]
+  evening_peak: [17, 20]
+
 grid:
   cell_size_m: 500
   crs: "EPSG:32644"   # UTM zone 44N — projected CRS covering Hyderabad, meters-based, chosen over H3 for simplicity with Snowflake ST_ functions + Power BI polygon rendering (see docs/methodology.md)

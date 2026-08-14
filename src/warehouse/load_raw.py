@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -78,6 +79,12 @@ def _coerce_gtfs(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 
 def _write(conn, df: pd.DataFrame, table: str, schema: str = "RAW", auto_create: bool = False) -> int:
     df = df.copy()
+    if auto_create and "loaded_at" not in [c.lower() for c in df.columns]:
+        # Hand-defined tables (GTFS) get loaded_at via a DDL DEFAULT; auto-created
+        # tables have no DDL to put a default on, so stamp it here instead — every
+        # RAW table ends up with the same "when was this loaded" column either way,
+        # which staging dedup views (QUALIFY ROW_NUMBER() ... ORDER BY loaded_at) rely on.
+        df["loaded_at"] = datetime.utcnow()  # naive UTC, matches TIMESTAMP_NTZ (see snowflake/03_raw_tables.sql)
     df.columns = [c.upper() for c in df.columns]
     success, n_chunks, n_rows, _ = write_pandas(
         conn, df, table_name=table.upper(), schema=schema, database="URBAN_MOBILITY_DB",
