@@ -1,0 +1,43 @@
+{
+  "pipeline_run_id": "91e5ac29-28a5-415e-b0d5-db50dc5f4410",
+  "started": "2026-08-14T13:05:01.142543+00:00",
+  "finished": "2026-08-14T13:05:01.381709+00:00",
+  "duration_seconds": 0.239166,
+  "steps": {
+    "gtfs_hmrl": {
+      "name": "gtfs_hmrl",
+      "status": "success",
+      "result": {
+        "source_name": "hmrl_gtfs",
+        "zip_path": "/app/data/raw/gtfs/hmrl/telangana_opendata_gtfs_hmrl_03_july_2026.zip",
+        "extract_dir": "/app/data/raw/gtfs/hmrl/extracted",
+        "files_present": [
+          "agency.txt",
+          "calendar.txt",
+          "fare_attributes.txt",
+          "fare_rules.txt",
+          "feed_info.txt",
+          "routes.txt",
+          "shapes.txt",
+          "stop_times.txt",
+          "stops.txt",
+          "trips.txt"
+        ],
+        "row_counts": {
+          "agency.txt": 1,
+          "calendar.txt": 3,
+          "fare_attributes.txt": 10,
+          "fare_rules.txt": 3249,
+          "feed_info.txt": 1,
+          "routes.txt": 3,
+          "shapes.txt": 2450,
+          "stop_times.txt": 61236,
+          "stops.txt": 705,
+          "trips.txt": 2820
+        },
+        "was_downloaded": false
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}

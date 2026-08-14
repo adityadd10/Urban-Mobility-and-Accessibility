@@ -1,0 +1,22 @@
+{
+  "pipeline_run_id": "57aa4b7e-c67c-4d79-bb10-f513e01bb155",
+  "started": "2026-08-14T12:59:57.825329+00:00",
+  "finished": "2026-08-14T13:00:00.672333+00:00",
+  "duration_seconds": 2.847004,
+  "steps": {
+    "population": {
+      "name": "population",
+      "status": "success",
+      "result": {
+        "out_path": "/app/data/raw/population/hyderabad_population_2020_1km.tif",
+        "raster_shape": [
+          37,
+          51
+        ],
+        "cell_count": 1876,
+        "total_population_estimate": 9058688.0
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}

@@ -1,0 +1,51 @@
+{
+  "pipeline_run_id": "dee31133-23c1-4f3f-9866-daf077d9c5f6",
+  "started": "2026-08-14T13:05:03.063062+00:00",
+  "finished": "2026-08-14T13:07:07.500358+00:00",
+  "duration_seconds": 124.437296,
+  "steps": {
+    "osm": {
+      "name": "osm",
+      "status": "partial_success",
+      "result": {
+        "bbox": {
+          "min_lon": 78.2387067,
+          "max_lon": 78.6223912,
+          "min_lat": 17.2916377,
+          "max_lat": 17.5608321
+        },
+        "categories": {
+          "hospitals": {
+            "path": "/app/data/raw/osm/healthcare/hospitals.json",
+            "element_count": 936
+          },
+          "clinics": {
+            "path": "/app/data/raw/osm/healthcare/clinics.json",
+            "element_count": 357
+          },
+          "schools": {
+            "error": "All Overpass endpoints failed. Last error: HTTP 504: <?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\"\n    \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xml:"
+          },
+          "colleges_universities": {
+            "path": "/app/data/raw/osm/education/colleges_universities.json",
+            "element_count": 367
+          },
+          "railway_stations": {
+            "path": "/app/data/raw/osm/transport/railway_stations.json",
+            "element_count": 106
+          },
+          "transit_platforms": {
+            "path": "/app/data/raw/osm/transport/transit_platforms.json",
+            "element_count": 297
+          },
+          "major_roads": {
+            "path": "/app/data/raw/osm/transport/major_roads.json",
+            "element_count": 8234
+          }
+        }
+      },
+      "categories_succeeded": "6/7"
+    }
+  },
+  "overall_status": "SUCCESS"
+}

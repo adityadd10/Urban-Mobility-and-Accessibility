@@ -1,0 +1,12 @@
+.venv/
+.git/
+data/raw/
+data/processed/
+data/cache/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+airflow/logs/
+__pycache__/
+*.pyc
+.pytest_cache/

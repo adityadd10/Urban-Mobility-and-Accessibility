@@ -1,0 +1,67 @@
+{
+  "pipeline_run_id": "257d35f4-4082-48d5-9367-b18ddb4c38f7",
+  "started": "2026-08-14T12:59:55.965608+00:00",
+  "finished": "2026-08-14T12:59:57.188059+00:00",
+  "duration_seconds": 1.222451,
+  "steps": {
+    "udise": {
+      "name": "udise",
+      "status": "success",
+      "result": {
+        "resources": [
+          {
+            "name": "Hyderabad Profile Part 1",
+            "format": "CSV",
+            "path": "/app/data/raw/udise/hyderabad_profile_part_1.csv",
+            "rows": 3181,
+            "downloaded": false
+          },
+          {
+            "name": "Hyderabad Profile Part 2",
+            "format": "CSV",
+            "path": "/app/data/raw/udise/hyderabad_profile_part_2.csv",
+            "rows": 3181,
+            "downloaded": false
+          },
+          {
+            "name": "Hyderabad Facilities",
+            "format": "CSV",
+            "path": "/app/data/raw/udise/hyderabad_facilities.csv",
+            "rows": 3181,
+            "downloaded": false
+          },
+          {
+            "name": "Hyderabad Enrolment Data Part 1",
+            "format": "CSV",
+            "path": "/app/data/raw/udise/hyderabad_enrolment_data_part_1.csv",
+            "rows": 22250,
+            "downloaded": false
+          },
+          {
+            "name": "Hyderabad Enrolment Data Part 2",
+            "format": "CSV",
+            "path": "/app/data/raw/udise/hyderabad_enrolment_data_part_2.csv",
+            "rows": 35016,
+            "downloaded": false
+          },
+          {
+            "name": "Hyderabad Teachers Data",
+            "format": "CSV",
+            "path": "/app/data/raw/udise/hyderabad_teachers_data.csv",
+            "rows": 3181,
+            "downloaded": false
+          },
+          {
+            "name": "UDISE+ Schema",
+            "format": "PDF",
+            "path": "/app/data/raw/udise/udise_schema.pdf",
+            "rows": null,
+            "downloaded": false
+          }
+        ],
+        "record_count": 35016
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}

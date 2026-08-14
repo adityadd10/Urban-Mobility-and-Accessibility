@@ -1,0 +1,37 @@
+{
+  "pipeline_run_id": "a34eab4c-ccf9-4da6-8751-629d2925a5a7",
+  "started": "2026-08-14T13:05:01.076290+00:00",
+  "finished": "2026-08-14T13:05:01.822562+00:00",
+  "duration_seconds": 0.746272,
+  "steps": {
+    "gtfs_tgsrtc": {
+      "name": "gtfs_tgsrtc",
+      "status": "success",
+      "result": {
+        "source_name": "tgsrtc_gtfs",
+        "zip_path": "/app/data/raw/gtfs/tgsrtc/telangana_opendata_gtfs_tgsrtc_08_february_2026.zip",
+        "extract_dir": "/app/data/raw/gtfs/tgsrtc/extracted",
+        "files_present": [
+          "agency.txt",
+          "calendar.txt",
+          "feed_info.txt",
+          "routes.txt",
+          "stop_times.txt",
+          "stops.txt",
+          "trips.txt"
+        ],
+        "row_counts": {
+          "agency.txt": 1,
+          "calendar.txt": 1,
+          "feed_info.txt": 1,
+          "routes.txt": 1031,
+          "stop_times.txt": 1132807,
+          "stops.txt": 5028,
+          "trips.txt": 44892
+        },
+        "was_downloaded": false
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}

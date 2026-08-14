@@ -1,0 +1,37 @@
+{
+  "overall_status": "PASS",
+  "sources": {
+    "hmrl_gtfs": {
+      "status": "PASS",
+      "checks_run": 13,
+      "critical_failures": [],
+      "warnings": []
+    },
+    "tgsrtc_gtfs": {
+      "status": "PASS",
+      "checks_run": 13,
+      "critical_failures": [],
+      "warnings": []
+    },
+    "osm": {
+      "status": "PASS",
+      "checks_run": 3,
+      "critical_failures": [],
+      "warnings": [
+        "osm_within_bbox"
+      ]
+    },
+    "population": {
+      "status": "PASS",
+      "checks_run": 4,
+      "critical_failures": [],
+      "warnings": []
+    },
+    "udise": {
+      "status": "PASS",
+      "checks_run": 3,
+      "critical_failures": [],
+      "warnings": []
+    }
+  }
+}

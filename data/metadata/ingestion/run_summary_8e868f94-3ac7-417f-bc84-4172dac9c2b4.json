@@ -1,0 +1,39 @@
+{
+  "pipeline_run_id": "8e868f94-3ac7-417f-bc84-4172dac9c2b4",
+  "started": "2026-08-14T13:05:01.145660+00:00",
+  "finished": "2026-08-14T13:05:01.557332+00:00",
+  "duration_seconds": 0.411672,
+  "steps": {
+    "boundaries": {
+      "name": "boundaries",
+      "status": "success",
+      "result": {
+        "bbox": {
+          "min_lon": 78.2387067,
+          "max_lon": 78.6223912,
+          "min_lat": 17.2916377,
+          "max_lat": 17.5608321
+        },
+        "resources": [
+          {
+            "name": "Greater Hyderabad Wards Map - 2022",
+            "path": "/app/data/raw/boundaries/greater_hyderabad_wards_map_2022.kml",
+            "downloaded": false
+          },
+          {
+            "name": "Greater Hyderabad Zones Map - 2022",
+            "path": "/app/data/raw/boundaries/greater_hyderabad_zones_map_2022.kml",
+            "downloaded": false
+          },
+          {
+            "name": "Greater Hyderabad Municipal Corporation Boundary Map",
+            "path": "/app/data/raw/boundaries/greater_hyderabad_municipal_corporation_boundary_map.kml",
+            "downloaded": false
+          }
+        ],
+        "bbox_path": "/app/data/raw/boundaries/hyderabad_bbox.json"
+      }
+    }
+  },
+  "overall_status": "SUCCESS"
+}
