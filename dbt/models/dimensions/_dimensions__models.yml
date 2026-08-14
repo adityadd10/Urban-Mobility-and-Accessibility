@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: dim_grid
+    description: "500m x 500m spatial analysis grid over Hyderabad, with population assigned from WorldPop via nearest-neighbor + claim-count normalization."
+    columns:
+      - name: grid_id
+        tests: [not_null, unique]
+      - name: population_estimate
+        tests: [non_negative]

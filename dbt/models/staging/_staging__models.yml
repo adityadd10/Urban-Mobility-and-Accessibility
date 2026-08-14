@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: stg_gtfs_stops
+    description: "Union of HMRL + TGSRTC stops, filtered to the real Hyderabad bbox, HMRL parent-stations dropped."
+    columns:
+      - name: stop_key
+        tests: [not_null, unique]
+      - name: stop_id
+        tests: [not_null]
+      - name: mode
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['metro', 'bus']
+    # Coordinate-range validity is checked by the singular custom test
+    # dbt/tests/assert_gtfs_stops_within_hyderabad_bbox.sql instead of a
+    # generic column test — a range check across two columns doesn't fit
+    # dbt's single-column generic test shape cleanly.
+
+  - name: stg_gtfs_routes
+    description: "Cleaned, typed, deduped GTFS routes with a readable mode label."
+    columns:
+      - name: route_key
+        tests: [not_null, unique]
+      - name: mode
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['tram', 'metro', 'rail', 'bus', 'ferry', 'other']
+
+  - name: stg_gtfs_trips
+    description: "Cleaned, typed, deduped GTFS trips."
+    columns:
+      - name: trip_key
+        tests: [not_null, unique]
+      - name: route_id
+        tests: [not_null]
+
+  - name: stg_gtfs_calendar
+    description: "GTFS service calendar with weekday/weekend flags."
+    columns:
+      - name: service_id
+        tests: [not_null]
+
+  - name: stg_gtfs_stop_times
+    description: "GTFS stop_times with normalized hour-of-day and peak/off-peak tagging."
+    columns:
+      - name: time_period
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['morning_peak', 'evening_peak', 'off_peak']
+
+  - name: stg_osm_features
+    description: "OSM POIs (hospitals, clinics, schools, etc.) with parsed tags, filtered to the Hyderabad bbox."
+    columns:
+      - name: osm_feature_key
+        tests: [not_null, unique]
+      - name: category
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['hospitals', 'clinics', 'schools', 'colleges_universities', 'railway_stations', 'transit_platforms', 'major_roads']
+
+  - name: stg_population_cells
+    description: "WorldPop 1km population pixels, positive-population only."
+
+  - name: stg_udise_schools
+    description: "UDISE+ school attributes joined on pseudocode — attribute-only, no coordinates by design."
+    columns:
+      - name: pseudocode
+        tests: [not_null, unique]

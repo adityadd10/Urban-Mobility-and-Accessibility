@@ -13,6 +13,7 @@ data/cache/
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/
+dbt/.user.yml
 airflow/logs/
 airflow/airflow.db
 .idea/

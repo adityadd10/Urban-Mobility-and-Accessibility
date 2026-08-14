@@ -7,4 +7,5 @@ pyproj>=3.6
 rasterio>=1.3
 numpy>=1.26
 snowflake-connector-python[pandas]>=3.7
+dbt-snowflake>=1.8
 pytest>=8.0

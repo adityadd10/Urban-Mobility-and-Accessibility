@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    database: URBAN_MOBILITY_DB
+    schema: RAW
+    description: >
+      Untransformed data, loaded by src/warehouse/load_raw.py from
+      data/raw/ (itself populated by ingestion/run.py from real sources —
+      see docs/data_inventory.md). Source freshness isn't tracked here since
+      these are weekly-cadence static feeds, not streaming data.
+    tables:
+      - name: gtfs_agency
+      - name: gtfs_stops
+      - name: gtfs_routes
+      - name: gtfs_trips
+      - name: gtfs_stop_times
+      - name: gtfs_calendar
+      - name: gtfs_shapes
+      - name: osm_features
+      - name: population_grid_cells
+      - name: udise_profile_1
+      - name: udise_facilities
+      - name: udise_teachers
+      - name: ghmc_boundaries_raw

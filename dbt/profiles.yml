@@ -1,0 +1,22 @@
+# Safe to commit — no secrets in this file, only env_var() references.
+# Actual values come from .env at the repo root; dbt reads OS environment
+# variables (not .env files directly), so export them first:
+#
+#   set -a && source .env && set +a && dbt run --project-dir dbt --profiles-dir dbt
+#
+# (or use the wrapper: scripts/run_dbt.sh, see Week 6 report)
+
+urban_mobility:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      schema: STAGING
+      threads: 4
+      client_session_keep_alive: false

@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fact_stop_accessibility
+    description: "Nearest transit stop + stop counts within 500m/1000m, one row per grid cell."
+    columns:
+      - name: grid_id
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_grid')
+                field: grid_id
+
+  - name: fact_healthcare_accessibility
+    description: "Nearest hospital/clinic + facility count within 2000m, one row per grid cell."
+    columns:
+      - name: grid_id
+        tests: [not_null, unique]
+
+  - name: fact_education_accessibility
+    description: "Nearest school/college + facility count within 1000m, one row per grid cell."
+    columns:
+      - name: grid_id
+        tests: [not_null, unique]
+
+  - name: fact_accessibility_score
+    description: "Combined 0-100 accessibility score, 5-band classification, and mobility-desert flag per grid cell."
+    columns:
+      - name: grid_id
+        tests: [not_null, unique]
+      - name: overall_accessibility_score
+        tests:
+          - non_negative
+          - in_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: accessibility_class
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Highly Accessible', 'Accessible', 'Moderate', 'Underserved', 'Mobility Desert']
