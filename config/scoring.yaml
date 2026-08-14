@@ -4,25 +4,43 @@
 # index. Weights and thresholds are intentionally externalized here so dbt/SQL
 # never hard-codes them — change a number here, re-run `dbt build`, done.
 
+# v1 (Week 5) scope: 3 components only — transit, healthcare, education.
+# employment_commercial_access and a separately-weighted emergency_access
+# were cut per docs/roadmap.md (no reliable OSM employment/commercial proxy;
+# emergency access would just duplicate the same hospital-distance signal
+# healthcare_access already uses, so it isn't a distinct component right now).
+# Original 5-component draft was transit 30 / healthcare 25 / education 20 /
+# employment 15 / emergency 10; the cut 25 points were redistributed
+# proportionally across the remaining three (not just dumped onto one):
+#   transit:    30 + 30/75*25 = 40.0
+#   healthcare: 25 + 25/75*25 = 33.3  -> rounded to 35 (absorbs emergency's old intent)
+#   education:  20 + 20/75*25 = 26.7  -> rounded to 25
 component_weights:
-  transit_access: 0.30
-  healthcare_access: 0.25
-  education_access: 0.20
-  employment_commercial_access: 0.15   # proxy via OSM commercial/employment density; omitted from v1 score if data insufficient — see docs/methodology.md
-  emergency_access: 0.10               # proxy via nearest hospital/clinic distance, distinct sub-metric from healthcare_access
+  transit_access: 0.40
+  healthcare_access: 0.35
+  education_access: 0.25
 
-# Each component score is normalized to 0-100 before weighting.
+# If a component is missing for a given grid cell (e.g. education score is
+# NULL because no school data has landed yet), the overall score is a
+# weighted average of only the AVAILABLE components, renormalized so the
+# available weights sum to 1 — never a silent 0 for missing data. See
+# sql/facts/fact_accessibility_score.sql.
 transit_score:
-  factors: [distance_to_nearest_stop, stops_within_radius, route_diversity, scheduled_service_frequency]
+  factors: [distance_to_nearest_stop, stops_within_radius]  # route_diversity, scheduled_service_frequency: not yet built, see docs/methodology.md
   radius_m: 500
+  sub_weights: {distance: 0.6, density: 0.4}
 
 healthcare_score:
   factors: [distance_to_nearest_facility, facility_density]
   radius_m: 2000
+  sub_weights: {distance: 0.6, density: 0.4}
+  osm_categories: [hospitals, clinics]   # clinics not yet ingested — see docs/phase2_ingestion_report.md
 
 education_score:
   factors: [distance_to_nearest_facility, facility_density]
   radius_m: 1000
+  sub_weights: {distance: 0.6, density: 0.4}
+  osm_categories: [schools, colleges_universities]   # not yet ingested — see docs/phase2_ingestion_report.md
 
 accessibility_classes:
   - {label: "Highly Accessible", min: 80, max: 100}

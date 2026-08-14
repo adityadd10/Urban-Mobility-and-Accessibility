@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +84,7 @@ def _write(conn, df: pd.DataFrame, table: str, schema: str = "RAW", auto_create:
         # tables have no DDL to put a default on, so stamp it here instead — every
         # RAW table ends up with the same "when was this loaded" column either way,
         # which staging dedup views (QUALIFY ROW_NUMBER() ... ORDER BY loaded_at) rely on.
-        df["loaded_at"] = datetime.utcnow()  # naive UTC, matches TIMESTAMP_NTZ (see snowflake/03_raw_tables.sql)
+        df["loaded_at"] = datetime.now(timezone.utc).replace(tzinfo=None)  # naive UTC, matches TIMESTAMP_NTZ (see snowflake/03_raw_tables.sql)
     df.columns = [c.upper() for c in df.columns]
     success, n_chunks, n_rows, _ = write_pandas(
         conn, df, table_name=table.upper(), schema=schema, database="URBAN_MOBILITY_DB",
